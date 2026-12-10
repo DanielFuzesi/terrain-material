@@ -29,6 +29,8 @@ Terrain Material needs Terrain Quadtree. Unity does not resolve Git dependencies
 ## Credits
 
 - Normal maps are blended with Reoriented Normal Mapping from "Blending in Detail" by Colin Barré-Brisebois and Stephen Hill (2012).
+- The triplanar blend weights follow the Triplanar Mapping tutorial by Jasper Flick (Catlike Coding): https://catlikecoding.com/unity/tutorials/advanced-rendering/triplanar-mapping/
+- The triplanar normal mapping follows "Normal Mapping for a Triplanar Shader" by Ben Golus.
 - The sample uses Rock030, Grass004 and Ground080 from ambientCG (https://ambientcg.com), CC0 1.0.
 - The tiling hash is "Hash without Sine" by David Hoskins (MIT).
 
