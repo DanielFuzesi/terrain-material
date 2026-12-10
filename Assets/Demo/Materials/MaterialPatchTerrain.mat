@@ -113,16 +113,16 @@ Material:
     - _SnowSunExposure: 0.1
     - _SnowTemperature: -0.6
     - _SunHazePower: 8
-    - _TerrainShadowSoftness: 0.06
+    - _TerrainShadowSoftness: 0.15
     - _TerrainShadowStrength: 1
     - _TextureWorldSize: 1000
     - _TilingVariationCells: 1.5
     - _TriplanarBlendExponent: 4
     - _TriplanarBlendOffset: 0.25
     m_Colors:
-    - _DesertTint: {r: 1, g: 1, b: 1, a: 1}
-    - _MountainTint: {r: 1, g: 1, b: 1, a: 1}
-    - _PlainsTint: {r: 1, g: 1, b: 1, a: 1}
+    - _DesertTint: {r: 1.1, g: 1.1, b: 1.1, a: 1}
+    - _MountainTint: {r: 1.3, g: 1.3, b: 1.3, a: 1}
+    - _PlainsTint: {r: 1.3, g: 1.3, b: 1.3, a: 1}
     - _SedimentColor: {r: 0.62, g: 0.56, b: 0.47999996, a: 1}
     - _ShadeColor: {r: 0.3, g: 0.36, b: 0.46, a: 1}
     - _SnowColor: {r: 0.9, g: 0.92, b: 0.95, a: 1}
