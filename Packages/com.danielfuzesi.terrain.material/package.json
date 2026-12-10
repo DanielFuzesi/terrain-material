@@ -6,6 +6,7 @@
   "unity": "6000.3",
   "author": { "name": "Dániel Füzesi", "url": "https://github.com/DanielFuzesi" },
   "license": "MIT",
+  "documentationUrl": "https://github.com/DanielFuzesi/terrain-material#readme",
   "keywords": [ "terrain", "material", "shader", "tessellation", "parallax", "urp" ],
   "dependencies": {
     "com.danielfuzesi.terrain.quadtree": "0.1.0",

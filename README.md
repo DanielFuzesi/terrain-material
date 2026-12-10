@@ -1,5 +1,37 @@
 # Terrain Material
 
-Tessellated terrain material for GPU quadtree terrain in Unity 6000.3 and URP 17.3, packaged as `com.danielfuzesi.terrain.material` in `Packages/`. It needs `com.danielfuzesi.terrain.quadtree`.
+A tessellated URP material for terrain drawn by Terrain Quadtree. It blends three texture layers by weight and height, turns steep ground to rock, and adds parallax, triplanar mapping on cliffs, snow, sediment in gullies, terrain shadows and a distance haze that a matching skybox shares.
 
-The demo scene is in `Assets/Demo`. Licence: MIT, see LICENSE. Third-party notices: see THIRD_PARTY_NOTICES.md.
+What it does:
+
+- Blends three layers from per-texel weights that a world generator writes (for example Terrain Worldgen), using each layer's height map to shape the transitions.
+- Works out slope rock, snow and gully sediment in the shader from the leaf data.
+- Parallax mapping that fades with distance, and triplanar mapping where the ground is steep.
+- A haze skybox shader and a custom material inspector.
+
+![A floating terrain patch with rock, grass and sand textures](docs/terrain-material.png)
+
+The screenshot shows the Material Patch sample: a floating patch drawn with three CC0 texture sets from ambientCG. It needs Terrain Quadtree but no world generator. In this repository the demo is in `Assets/Demo`.
+
+## Install
+
+Terrain Material needs Terrain Quadtree. Unity does not resolve Git dependencies between packages, so add both in the Package Manager (+ > Install package from git URL), quadtree first:
+
+    https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.1.0
+    https://github.com/DanielFuzesi/terrain-material.git?path=/Packages/com.danielfuzesi.terrain.material#v0.1.0
+
+## Requirements
+
+- Unity 6000.3 and URP 17.3 (tested with Unity 6000.3.8f1).
+- The Forward+ rendering path in your URP renderer: the shader always uses the Forward+ light loop.
+- Terrain Quadtree 0.1.0.
+
+## Credits
+
+- Normal maps are blended with Reoriented Normal Mapping from "Blending in Detail" by Colin Barré-Brisebois and Stephen Hill (2012).
+- The sample uses Rock030, Grass004 and Ground080 from ambientCG (https://ambientcg.com), CC0 1.0.
+- The tiling hash is "Hash without Sine" by David Hoskins (MIT).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). Third-party notices: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
