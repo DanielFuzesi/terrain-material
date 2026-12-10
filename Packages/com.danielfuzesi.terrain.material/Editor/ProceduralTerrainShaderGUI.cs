@@ -392,7 +392,7 @@ namespace DanielFuzesi.Terrain.Material.Editor
                 EditorGUI.indentLevel--;
             }
 
-            if (Section("Snow", "Snow", "Snow laid over cold ground. It reads the climate the terrain was generated with, so it needs no height of its own."))
+            if (Section("Snow", "Snow", "Snow laid over cold ground. It reads the climate the terrain was made from, so it needs no height of its own."))
             {
                 EditorGUI.indentLevel++;
                 var snowTemperature = Find("_SnowTemperature");
