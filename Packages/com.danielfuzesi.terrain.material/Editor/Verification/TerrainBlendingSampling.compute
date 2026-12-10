@@ -1,0 +1,28 @@
+#pragma kernel Verify
+// GPU checks of the material's sampling helpers; run by TerrainMaterialVerification.
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "../../Shaders/Terrain/TextureSampling.cginc"
+#include "../../Shaders/Terrain/NormalBlending.cginc"
+RWStructuredBuffer<float4> results;
+[numthreads(1, 1, 1)]
+void Verify(uint3 id : SV_DispatchThreadID)
+{
+    results[0] = float4(sample_biome_weights(float2(0.5, 0.5), 0), 1);
+    results[1] = float4(sample_biome_weights(float2(-1, -1), 0), 1);
+    results[2] = float4(sample_biome_weights(float2(2, 2), 0), 1);
+    results[3] = float4(sample_biome_weights(float2(0.5, 0.5), 1), 1);
+    results[4] = float4(sample_biome_weights(float2(1, 1), 2), 1);
+    results[5] = float4(get_terrain_texel_center_uv(float2(0, 1)), 0, 1);
+    results[6] = float4(get_terrain_texel_center_uv(float2(-1, 2)), 0, 1);
+    results[7] = float4(normalize(blend_rnm_normals(float3(0, 1, 0), float3(0, 0, 1))), 1);
+    results[8] = float4(normalize(blend_rnm_normals(float3(0.6, 0.8, 0), float3(0, 0, 1))), 1);
+    results[9] = float4(sample_biome_weights(float2(0.4999, 0.5), 0), 1);
+    results[10] = float4(sample_biome_weights(float2(0.5001, 0.5), 0), 1);
+    results[11] = float4(resolve_height_blend(float3(1, 0, 0), float3(0.2, 0.9, 0.9)), 1);
+    results[12] = float4(resolve_height_blend(float3(0.5, 0.5, 0), float3(0.2, 0.8, 1)), 1);
+    results[13] = float4(resolve_height_blend(float3(0.52, 0.48, 0), float3(0.5, 0.5, 0)), 1);
+    results[14] = float4(resolve_height_blend(float3(0.5, 0.5, 0), float3(0.5, 0.5, 0)), 1);
+    results[15] = float4(resolve_height_blend(float3(0.5001, 0.4999, 0), float3(0.5, 0.5, 0)), 1);
+    results[16] = float4(rotate_uv(float2(1, 0), float2(1, 0)), 0, 1);
+    results[17] = float4(rotate_uv(rotate_uv(float2(0.3, -0.7), float2(0.6, 0.8)), float2(-0.6, 0.8)), 0, 1);
+}
