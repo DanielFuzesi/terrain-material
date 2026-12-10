@@ -1,0 +1,14 @@
+{
+    "name": "DanielFuzesi.Terrain.Material.Editor",
+    "rootNamespace": "DanielFuzesi.Terrain.Material.Editor",
+    "references": [ "DanielFuzesi.Terrain.Material", "DanielFuzesi.Terrain.Quadtree" ],
+    "includePlatforms": [ "Editor" ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
