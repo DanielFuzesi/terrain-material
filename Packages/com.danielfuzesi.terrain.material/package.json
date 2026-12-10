@@ -10,5 +10,12 @@
   "dependencies": {
     "com.danielfuzesi.terrain.quadtree": "0.1.0",
     "com.unity.render-pipelines.universal": "17.3.0"
-  }
+  },
+  "samples": [
+    {
+      "displayName": "Material Patch",
+      "description": "A floating square terrain patch drawn with the terrain material: three CC0 texture layers blended by weight and height, rock on steep ground, parallax and a snow cap, with a slow orbiting camera. Uses the quadtree package's leaf layout; needs no world generator.",
+      "path": "Samples~/MaterialPatch"
+    }
+  ]
 }

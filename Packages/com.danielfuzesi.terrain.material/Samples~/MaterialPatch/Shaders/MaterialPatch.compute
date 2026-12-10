@@ -1,0 +1,83 @@
+#pragma kernel material_patch
+
+// Demo data source for the terrain material: fills each leaf of a fixed square patch with height,
+// normal and temperature (_TexArray), the gully mask and sun horizon (_ErosionMaskArray) and the
+// three layer weights. The shape is mirrored by MaterialPatchShape.cs: keep both identical.
+#include "Packages/com.danielfuzesi.terrain.quadtree/Shaders/QuadTree/TerrainLeafGeneration.hlsl"
+#include "Packages/com.danielfuzesi.terrain.material/Shaders/Terrain/TerrainMaterialLayers.hlsl"
+
+RWTexture2DArray<float4> _TexArray;
+RWTexture2DArray<float2> _ErosionMaskArray;
+RWStructuredBuffer<float> biome_weights_buffer;
+float maxTerrainHeight;
+uint rowLength;
+float normal_sample_step;
+float2 patch_sun_direction_xz; // towards the sun, unit length; zero turns terrain shadows off
+float patch_shadow_reach;      // metres
+float patch_gully_gain;        // curvature (1/m) to gully mask
+
+float patch_dryness(float2 p)
+{
+    return smoothstep(0.10f, 0.45f, -(p.x + p.y) / 512.0f);
+}
+
+// Metres; p in metres with the patch centred on the origin.
+float patch_height(float2 p)
+{
+    // Rolling hills over the whole patch.
+    float hills = 7.0f * sin(p.x * 0.021f + 0.4f) * cos(p.y * 0.017f - 0.7f) + 4.0f * sin((p.x + p.y) * 0.033f);
+    // An escarpment: the ground steps up 24 m towards +x along a wavy line near x = 25 m.
+    float edge = p.x - 25.0f - 14.0f * sin(p.y * 0.024f);
+    float escarpment = 24.0f * smoothstep(-9.0f, 9.0f, edge);
+    // A massif with ridged crests in the far (+x, +z) corner.
+    float2 m = (p - float2(150.0f, 140.0f)) / 105.0f;
+    float massif = 135.0f * exp(-dot(m, m));
+    float crest = 1.0f - abs(sin(p.x * 0.047f + 1.3f * sin(p.y * 0.021f)));
+    massif += 26.0f * crest * saturate(massif / 70.0f);
+    // Dunes in the dry near (-x, -z) corner.
+    float dunes = patch_dryness(p) * 3.0f * (sin(p.x * 0.11f + p.y * 0.05f + 0.6f * sin(p.y * 0.023f)) + 1.0f);
+    return 30.0f + hills + escarpment + massif + dunes;
+}
+
+[numthreads(8,8,1)]
+void material_patch(uint3 id : SV_DispatchThreadID)
+{
+    QuadTreeKey node;
+    float2 P;
+    float step;
+    if (!terrain_leaf_begin(id, node, P, step)) return;
+
+    float e = max(normal_sample_step, 1e-4f);
+    float h = patch_height(P);
+    float hx0 = patch_height(P - float2(e, 0.0f));
+    float hx1 = patch_height(P + float2(e, 0.0f));
+    float hz0 = patch_height(P - float2(0.0f, e));
+    float hz1 = patch_height(P + float2(0.0f, e));
+    float3 n = normalize(float3(hx0 - hx1, 2.0f * e, hz0 - hz1));
+
+    // Temperature falls with height, so the material's snow caps the massif.
+    float temperature = 1.0f - 2.0f * saturate(h / 210.0f);
+    _TexArray[int3(id.xy, node.index)] = float4(n.x, n.z, temperature, h / maxTerrainHeight);
+
+    // +1 on flat ground and ridges, towards -1 in hollows.
+    float curvature = (hx0 + hx1 + hz0 + hz1 - 4.0f * h) / (e * e);
+    float mask = 1.0f - 2.0f * saturate(curvature * patch_gully_gain);
+    // Horizon tangent towards the sun: the steepest rise over eight steps.
+    float horizon = -1.0f;
+    [loop] for (uint i = 1; i <= 8; i++)
+    {
+        float d = max(patch_shadow_reach * i / 8.0f, 1e-3f);
+        horizon = max(horizon, (patch_height(P + patch_sun_direction_xz * d) - h) / d);
+    }
+    _ErosionMaskArray[int3(id.xy, node.index)] = float2(mask, horizon);
+
+    // Rock on high ground, sand where it is dry, grass elsewhere; the material adds rock on steep ground.
+    float rock = smoothstep(95.0f, 135.0f, h);
+    float sand = patch_dryness(P) * (1.0f - rock);
+    float grass = max(0.0f, 1.0f - rock - sand);
+    uint baseIndex = (id.y * rowLength + id.x) * TERRAIN_MATERIAL_LAYER_COUNT
+        + (uint)node.index * rowLength * rowLength * TERRAIN_MATERIAL_LAYER_COUNT;
+    biome_weights_buffer[baseIndex + TERRAIN_MATERIAL_ROCK_LAYER] = rock;
+    biome_weights_buffer[baseIndex + TERRAIN_MATERIAL_DEFAULT_LAYER] = grass;
+    biome_weights_buffer[baseIndex + 2] = sand; // the _Desert* layer
+}

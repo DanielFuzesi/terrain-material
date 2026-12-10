@@ -4,6 +4,9 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/DemoTools/MaterialPatchStaged.unity
+    guid: 367126ca7533e454294442989ccfa610
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
