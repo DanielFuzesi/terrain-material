@@ -157,6 +157,95 @@ public static class MaterialDemoBatch
         return values[(int)(0.95f * values.Count)] - values[(int)(0.05f * values.Count)];
     }
 
+    /// <summary>
+    /// Checks the showcase target of the demo scene without Play mode: builds the patch, binds the staging pass, checks
+    /// what each blend draws, and that 1000 blend changes with the per-frame draw allocate no managed memory.
+    /// Allocations are counted with the profiler's GC.Alloc marker (GC.GetAllocatedBytesForCurrentThread stays at 0 in
+    /// the editor), after a positive control.
+    /// Batch: -batchmode -executeMethod MaterialDemoBatch.CheckShowcase (exit 0 pass, 1 fail).
+    /// </summary>
+    public static void CheckShowcase()
+    {
+        try
+        {
+            EditorSceneManager.OpenScene(MaterialDemoSceneBuilder.StagedScenePath, OpenSceneMode.Single);
+            MaterialPatchDemo[] demos = UnityEngine.Object.FindObjectsByType<MaterialPatchDemo>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            MaterialPatchShowcase[] showcases = UnityEngine.Object.FindObjectsByType<MaterialPatchShowcase>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (demos.Length != 1 || showcases.Length != 1)
+                throw new InvalidOperationException($"expected one MaterialPatchDemo and one MaterialPatchShowcase, found {demos.Length} and {showcases.Length}");
+            MaterialPatchDemo demo = demos[0];
+            MaterialPatchShowcase showcase = showcases[0];
+
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(MaterialPatchDemo).GetMethod("Start", flags).Invoke(demo, null);
+            if (!demo.IsReady) throw new InvalidOperationException("the patch is not ready after Start");
+            var update = (Action)Delegate.CreateDelegate(typeof(Action), showcase, typeof(MaterialPatchShowcase).GetMethod("Update", flags));
+            var late = (Action)Delegate.CreateDelegate(typeof(Action), demo, typeof(MaterialPatchDemo).GetMethod("LateUpdate", flags));
+
+            showcase.SetFeatureBlend(0f);
+            update();
+            Require(!demo.DrawTerrain && demo.Overlay != null && demo.Overlay.GetFloat("_StagingOpacity") == 1f, "blend 0: staging pass only, opacity 1");
+            showcase.SetFeatureBlend(0.25f);
+            update();
+            Require(demo.DrawTerrain && demo.Overlay != null && Mathf.Abs(demo.Overlay.GetFloat("_StagingOpacity") - 0.75f) <= 1e-6f, "blend 0.25: both passes, opacity 0.75");
+            showcase.SetFeatureBlend(1f);
+            update();
+            Require(demo.DrawTerrain && demo.Overlay == null, "blend 1: terrain material only");
+
+            for (int i = 0; i < 10; i++)
+            {
+                showcase.SetFeatureBlend(i / 10f);
+                update();
+                late();
+            }
+
+            // Positive control: the counter must see a 1 KB allocation.
+            byte[] probe = null;
+            int control = CountAllocations(() => probe = new byte[1024]);
+            Require(control >= 1 && probe.Length == 1024, "the GC.Alloc counter does not see new byte[1024]");
+
+            Action run = () =>
+            {
+                for (int i = 0; i < 1000; i++)
+                {
+                    showcase.SetFeatureBlend((i % 101) / 100f);
+                    update();
+                    late();
+                }
+            };
+            int allocations = CountAllocations(run);
+            Require(allocations == 0, "managed allocations in 1000 blend changes and draws: " + allocations);
+
+            Debug.Log($"[Showcase] PASS blend 0, 0.25 and 1 draw the expected passes; positive control {control} GC.Alloc sample(s); 1000 blend changes with update and draw: {allocations} GC.Alloc samples; title {showcase.ShowcaseTitle}");
+            EditorApplication.Exit(0);
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[Showcase] FAIL " + e.Message);
+            Debug.LogException(e);
+            EditorApplication.Exit(1);
+        }
+    }
+
+    // Managed allocations on this thread, counted with the profiler's GC.Alloc marker.
+    private static int CountAllocations(Action action)
+    {
+        UnityEngine.Profiling.Recorder recorder = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
+        recorder.enabled = false;
+        recorder.FilterToCurrentThread();
+        recorder.enabled = true;
+        action();
+        recorder.enabled = false;
+        int count = recorder.sampleBlockCount;
+        recorder.CollectFromAllThreads();
+        return count;
+    }
+
+    private static void Require(bool condition, string what)
+    {
+        if (!condition) throw new InvalidOperationException(what);
+    }
+
     private static void CompareLook(string label, DemoLook look, TerrainStagingProfile profile, List<string> differences, ref int equal)
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;

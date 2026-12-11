@@ -23,6 +23,7 @@ public static class MaterialDemoSceneBuilder
     private const string TerrainMaterialPath = "Assets/Demo/Materials/MaterialPatchTerrain.mat";
     private const string SidesMaterialPath = "Assets/Demo/Materials/PatchSides.mat";
     private const string ComputePath = "Assets/Demo/Shaders/MaterialPatch.compute";
+    private const string StagingColoursShaderPath = "Assets/DemoTools/MaterialPatchStagingColours.shader";
     public const string StagedScenePath = "Assets/DemoStaged/MaterialPatchStaged.unity";
     public const string ProfilePath = "Assets/TerrainStaging/TerrainStaging.asset";
     private const string RigPath = "Assets/TerrainStaging/StagingRig.prefab";
@@ -142,9 +143,49 @@ public static class MaterialDemoSceneBuilder
         so.FindProperty("orbit").objectReferenceValue = orbit;
         so.FindProperty("viewCamera").objectReferenceValue = camera;
         so.ApplyModifiedPropertiesWithoutUndo();
+        AddShowcaseTarget(patchObject);
 
         RenderSettings.fogColor = profile.backgroundColour;
         if (!EditorSceneManager.SaveScene(scene, StagedScenePath)) throw new InvalidOperationException("could not save " + StagedScenePath);
+    }
+
+    /// <summary>
+    /// Adds the showcase target, staging colours to the full material, to the patch object if it is missing, and sets
+    /// its references.
+    /// </summary>
+    public static void AddShowcaseTarget(GameObject patchObject)
+    {
+        var demo = patchObject.GetComponent<MaterialPatchDemo>();
+        if (demo == null) throw new InvalidOperationException("no MaterialPatchDemo on " + patchObject.name);
+        var showcase = patchObject.GetComponent<MaterialPatchShowcase>();
+        if (showcase == null) showcase = patchObject.AddComponent<MaterialPatchShowcase>();
+        var so = new SerializedObject(showcase);
+        so.FindProperty("patch").objectReferenceValue = demo;
+        so.FindProperty("stagingShader").objectReferenceValue = Load<Shader>(StagingColoursShaderPath);
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    /// <summary>
+    /// Adds the showcase target to the saved demo scene without rebuilding anything else.
+    /// Batch: -batchmode -executeMethod MaterialDemoSceneBuilder.AddShowcase
+    /// </summary>
+    public static void AddShowcase()
+    {
+        try
+        {
+            Scene scene = EditorSceneManager.OpenScene(StagedScenePath, OpenSceneMode.Single);
+            MaterialPatchDemo[] demos = Object.FindObjectsByType<MaterialPatchDemo>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (demos.Length != 1) throw new InvalidOperationException("expected one MaterialPatchDemo in " + StagedScenePath + ", found " + demos.Length);
+            AddShowcaseTarget(demos[0].gameObject);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("could not save " + StagedScenePath);
+            EditorApplication.Exit(0);
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+            EditorApplication.Exit(1);
+        }
     }
 
     private static GameObject CreatePatch(Camera camera, Light sun)
