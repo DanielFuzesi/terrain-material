@@ -17,14 +17,14 @@ The screenshot shows this repository's demo scene with the full material: a floa
 
 Terrain Material needs Terrain Quadtree. Unity does not resolve Git dependencies between packages, so add both in the Package Manager (+ > Install package from git URL), quadtree first:
 
-    https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.1.0
-    https://github.com/DanielFuzesi/terrain-material.git?path=/Packages/com.danielfuzesi.terrain.material#v0.1.0
+    https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.2.0
+    https://github.com/DanielFuzesi/terrain-material.git?path=/Packages/com.danielfuzesi.terrain.material#v0.1.1
 
 ## Requirements
 
 - Unity 6000.3 and URP 17.3 (tested with Unity 6000.3.8f1).
 - The Forward+ rendering path in your URP renderer: the shader always uses the Forward+ light loop.
-- Terrain Quadtree 0.1.0.
+- Terrain Quadtree 0.1.0 or later (the demo project uses 0.2.0).
 
 ## Credits
 

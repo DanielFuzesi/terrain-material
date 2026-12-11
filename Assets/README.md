@@ -76,8 +76,8 @@ All options, outputs and exit codes: `Assets/TerrainStaging/STAGING.md`, section
 2. Install Terrain Quadtree first, then Terrain Material, by Git URL (Package Manager > + > Install package from git URL; Unity does not resolve Git dependencies between packages):
 
    ```
-   https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.1.0
-   https://github.com/DanielFuzesi/terrain-material.git?path=/Packages/com.danielfuzesi.terrain.material#v0.1.0
+   https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.2.0
+   https://github.com/DanielFuzesi/terrain-material.git?path=/Packages/com.danielfuzesi.terrain.material#v0.1.1
    ```
 
 3. A height source that writes heights, normals, temperature, the surface mask and three layer weights (0 rock, 1 default ground, 2 sand): for example Terrain Worldgen through its quadtree bridge (`QuadtreeWorldgenSource`, see its README), or your own `TerrainHeightSource`.

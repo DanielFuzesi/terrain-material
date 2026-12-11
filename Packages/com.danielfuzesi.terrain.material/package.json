@@ -1,6 +1,6 @@
 {
   "name": "com.danielfuzesi.terrain.material",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "displayName": "Terrain Material",
   "description": "Tessellated URP material for GPU quadtree terrain. Blends three texture layers by weight and height, turns steep ground to rock, adds parallax, triplanar cliffs, snow, gully sediment and terrain shadows, and fades into a distance haze shared with a matching skybox.",
   "unity": "6000.3",

@@ -18,7 +18,7 @@ The sample shows the full material only. The animation from flat staging colours
 
 1. A Unity 6000.3 project with URP 17.3, Forward+ and linear colour space.
 2. Install Terrain Quadtree, then Terrain Material, by Git URL (Package Manager > + > Install package from git URL):
-   `https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.1.0` and
-   `https://github.com/DanielFuzesi/terrain-material.git?path=/Packages/com.danielfuzesi.terrain.material#v0.1.0`.
+   `https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.2.0` and
+   `https://github.com/DanielFuzesi/terrain-material.git?path=/Packages/com.danielfuzesi.terrain.material#v0.1.1`.
 3. A height source that writes heights, normals, temperature, the surface mask and three layer weights (0 rock, 1 default ground, 2 sand), for example Terrain Worldgen through `QuadtreeWorldgenSource`, or your own `TerrainHeightSource`.
 4. A `Custom/ProceduralTerrain` material with textures for the Mountain, Plains and Desert layers as the `Instanced Material` of the `LinearQuadTreeManager`; optionally a `Custom/HazeSky` skybox.
