@@ -9,8 +9,8 @@ namespace DanielFuzesi.Terrain.Material.Samples
     /// Draws a fixed square patch with the terrain material. At start it fills the leaves of the patch once with
     /// MaterialPatch.compute (height, normal, temperature, gully mask, sun horizon and three layer weights, in the
     /// quadtree package's leaf layout), binds them to an instance of the material the way the quadtree manager does,
-    /// and builds the side walls. Every frame it updates the camera uniforms and makes one indirect draw, or two while an overlay
-    /// is set.
+    /// and builds the side walls. Every frame it updates the camera uniforms and makes one indirect draw, or two while
+    /// an overlay is set.
     /// </summary>
     public sealed class MaterialPatchDemo : MonoBehaviour
     {
