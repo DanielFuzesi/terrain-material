@@ -37,3 +37,7 @@ The Material Patch sample (Samples~/MaterialPatch, and Assets/Demo in the reposi
 - Created using Ground080 from ambientCG.com, licensed under the Creative Commons CC0 1.0 Universal License. https://ambientcg.com/view?id=Ground080
 
 Changes: the 1K colour and normal maps were re-encoded as JPEG at a lower quality to keep the repository small; the displacement maps are unchanged. Roughness, ambient occlusion and DirectX normal maps are not included.
+
+## Libre Franklin
+
+`Assets/TerrainStaging/Fonts/LibreFranklin-Regular.ttf` and `Assets/TerrainStaging/Fonts/LibreFranklin-SemiBold.ttf` are the unchanged static fonts of Libre Franklin from https://github.com/googlefonts/Libre-Franklin (commit 310b7ee). Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin). Licensed under the SIL Open Font License, Version 1.1; the full licence is in `Assets/TerrainStaging/Fonts/OFL.txt`.

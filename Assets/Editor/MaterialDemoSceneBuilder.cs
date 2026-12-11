@@ -34,7 +34,7 @@ public static class MaterialDemoSceneBuilder
     public const bool RotateSubject = false;
 
     // Staging profile fields a demo does not carry (capture only).
-    public static readonly string[] CaptureFields = { "captureWidth", "captureHeight", "captureWarmupFrames", "capturePoses" };
+    public static readonly string[] CaptureFields = { "captureWidth", "captureHeight", "captureWarmupFrames", "capturePoses", "squareFieldOfView" };
 
     private static readonly string[] Sets = { "Rock030", "Grass004", "Ground080" };
     private static readonly string[] Layers = { "Mountain", "Plains", "Desert" };
