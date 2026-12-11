@@ -16,8 +16,12 @@ namespace DanielFuzesi.Terrain.Material.Samples
             return SmoothStep(0.10f, 0.45f, d / 512.0f);
         }
 
-        /// <summary>Signed distance in metres across the escarpment line, positive on the high (+x) side.</summary>
-        public static float EscarpmentEdge(Vector2 p) => p.x - 25.0f - 36.0f * Mathf.Sin(p.y * 0.024f);
+        /// <summary>
+        /// Signed distance in metres across the escarpment line, positive on the high (+x) side. The line bends west
+        /// until its sine reaches the trough (argument 3 pi / 2, z about 196 m) and then runs straight to the far edge;
+        /// the sine has zero slope there, so capping its argument leaves no kink.
+        /// </summary>
+        public static float EscarpmentEdge(Vector2 p) => p.x - 25.0f - 36.0f * Mathf.Sin(Mathf.Min(p.y * 0.024f, 4.712389f));
 
         /// <summary>The massif's smooth dome in metres, before its crests (massif_base in the compute shader).</summary>
         public static float MassifBase(Vector2 p)

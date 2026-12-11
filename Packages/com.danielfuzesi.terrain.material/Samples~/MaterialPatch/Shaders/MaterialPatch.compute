@@ -35,10 +35,12 @@ float massif_base(float2 p)
     return 135.0f * exp(-dot(m, m));
 }
 
-// Signed distance in metres across the escarpment line, positive on the high (+x) side.
+// Signed distance in metres across the escarpment line, positive on the high (+x) side. The line bends west until its
+// sine reaches the trough (argument 3 pi / 2, z about 196 m) and then runs straight to the far edge; the sine has zero
+// slope there, so capping its argument leaves no kink.
 float escarpment_edge(float2 p)
 {
-    return p.x - 25.0f - 36.0f * sin(p.y * 0.024f);
+    return p.x - 25.0f - 36.0f * sin(min(p.y * 0.024f, 4.712389f));
 }
 
 // Metres; p in metres with the patch centred on the origin.
