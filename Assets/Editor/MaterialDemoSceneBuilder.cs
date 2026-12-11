@@ -5,15 +5,14 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 /// <summary>
-/// Builds the Material Patch demo: texture import settings, the patch and side materials, the sample scene
-/// (Assets/Demo/MaterialPatch.unity, plain camera and sun, DemoLook with the staging values baked in) and the staged
-/// scene (Assets/DemoStaged/MaterialPatchStaged.unity, the shared staging rig, used for captures). Never writes into
-/// Assets/TerrainStaging.
+/// Builds the Material Patch demo: texture import settings, the patch and side materials and the demo scene
+/// (Assets/DemoStaged/MaterialPatchStaged.unity, the shared staging rig). The package sample's scene
+/// (Samples~/MaterialPatch/MaterialPatch.unity) is kept as a file and checked by MaterialDemoBatch.CheckSampleBake.
+/// Never writes into Assets/TerrainStaging.
 /// Batch: -batchmode -executeMethod MaterialDemoSceneBuilder.Build
 /// </summary>
 public static class MaterialDemoSceneBuilder
@@ -24,7 +23,6 @@ public static class MaterialDemoSceneBuilder
     private const string TerrainMaterialPath = "Assets/Demo/Materials/MaterialPatchTerrain.mat";
     private const string SidesMaterialPath = "Assets/Demo/Materials/PatchSides.mat";
     private const string ComputePath = "Assets/Demo/Shaders/MaterialPatch.compute";
-    public const string SampleScenePath = "Assets/Demo/MaterialPatch.unity";
     public const string StagedScenePath = "Assets/DemoStaged/MaterialPatchStaged.unity";
     public const string ProfilePath = "Assets/TerrainStaging/TerrainStaging.asset";
     private const string RigPath = "Assets/TerrainStaging/StagingRig.prefab";
@@ -111,40 +109,12 @@ public static class MaterialDemoSceneBuilder
         SaveMaterial(sidesMaterial, SidesMaterialPath);
         AssetDatabase.SaveAssets();
 
-        // Opening a new scene unloads assets held only by a local variable, so each scene loads them again.
-        BuildSampleScene();
+        // Opening a new scene unloads assets held only by a local variable, so the scene loads them again.
         BuildStagedScene();
 
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(StagedScenePath, true) };
         AssetDatabase.SaveAssets();
-        Debug.Log("[MaterialDemoBuilder] built " + SampleScenePath + " and " + StagedScenePath);
-    }
-
-    // The sample carries no staging code: a plain camera and sun, and DemoLook with the staging values.
-    private static void BuildSampleScene()
-    {
-        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        var profile = Load<TerrainStagingProfile>(ProfilePath);
-
-        var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
-        var camera = cameraObject.AddComponent<Camera>();
-        cameraObject.AddComponent<UniversalAdditionalCameraData>();
-        var orbit = cameraObject.AddComponent<PatchOrbitCamera>();
-        ConfigureOrbit(orbit, profile);
-
-        var sunObject = new GameObject("Sun");
-        var sun = sunObject.AddComponent<Light>();
-        sun.type = LightType.Directional;
-
-        GameObject patchObject = CreatePatch(camera, sun);
-
-        var look = new GameObject("Demo Look").AddComponent<DemoLook>();
-        BakeLook(look, profile, camera, sun, patchObject.transform);
-        look.Apply();
-        RenderSettings.fogColor = profile.backgroundColour;
-        RenderSettings.sun = sun;
-
-        if (!EditorSceneManager.SaveScene(scene, SampleScenePath)) throw new InvalidOperationException("could not save " + SampleScenePath);
+        Debug.Log("[MaterialDemoBuilder] built " + StagedScenePath);
     }
 
     // The repository's capture scene: the shared staging rig frames and lights the patch.
@@ -214,39 +184,6 @@ public static class MaterialDemoSceneBuilder
         so.FindProperty("startYawDegrees").floatValue = hero.yawDegrees;
         so.FindProperty("degreesPerSecond").floatValue = profile.turntableDegreesPerSecond;
         so.ApplyModifiedPropertiesWithoutUndo();
-    }
-
-    /// <summary>Copies every staging value of the profile (capture fields excepted) into the DemoLook and sets its scene fields.</summary>
-    public static void BakeLook(DemoLook look, TerrainStagingProfile profile, Camera cam, Light sun, Transform subject)
-    {
-        var from = new SerializedObject(profile);
-        var to = new SerializedObject(look);
-        SerializedProperty p = from.GetIterator();
-        bool enter = true;
-        while (p.NextVisible(enter))
-        {
-            enter = false;
-            if (p.name == "m_Script" || p.name == "heroPose" || Array.IndexOf(CaptureFields, p.name) >= 0) continue;
-            if (to.FindProperty(p.name) == null) throw new InvalidOperationException("DemoLook has no field " + p.name);
-            to.CopyFromSerializedProperty(p);
-        }
-        StagingPose hero = profile.heroPose;
-        Set(to, "heroYawDegrees").floatValue = hero.yawDegrees;
-        Set(to, "heroPitchDegrees").floatValue = hero.pitchDegrees;
-        Set(to, "heroDistanceInSubjectSizes").floatValue = hero.distanceInSubjectSizes;
-        Set(to, "heroTargetHeightInSubjectSizes").floatValue = hero.targetHeightInSubjectSizes;
-        Set(to, "viewCamera").objectReferenceValue = cam;
-        Set(to, "sun").objectReferenceValue = sun;
-        Set(to, "subject").objectReferenceValue = subject;
-        Set(to, "subjectSize").floatValue = SubjectSize;
-        Set(to, "frameCamera").boolValue = FrameCamera;
-        Set(to, "rotateSubject").boolValue = RotateSubject;
-        to.ApplyModifiedPropertiesWithoutUndo();
-    }
-
-    private static SerializedProperty Set(SerializedObject so, string name)
-    {
-        return so.FindProperty(name) ?? throw new InvalidOperationException("No property " + name + " on " + so.targetObject.GetType().Name);
     }
 
     private static void Import(string path, TextureImporterType type, bool sRGB, FilterMode filter)
