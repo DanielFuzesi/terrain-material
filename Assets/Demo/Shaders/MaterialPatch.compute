@@ -35,22 +35,31 @@ float massif_base(float2 p)
     return 135.0f * exp(-dot(m, m));
 }
 
+// Signed distance in metres across the escarpment line, positive on the high (+x) side.
+float escarpment_edge(float2 p)
+{
+    return p.x - 25.0f - 36.0f * sin(p.y * 0.024f);
+}
+
 // Metres; p in metres with the patch centred on the origin.
 float patch_height(float2 p)
 {
-    // Rolling hills over the whole patch.
-    float hills = 7.0f * sin(p.x * 0.021f + 0.4f) * cos(p.y * 0.017f - 0.7f) + 4.0f * sin((p.x + p.y) * 0.033f);
-    // An escarpment: the ground steps up 24 m towards +x along a wavy line near x = 25 m.
-    float edge = p.x - 25.0f - 14.0f * sin(p.y * 0.024f);
-    float escarpment = 24.0f * smoothstep(-9.0f, 9.0f, edge);
+    float dry = patch_dryness(p);
+    // Rolling hills over the whole patch, lower in the dry corner so hills and dunes together stay below the slope
+    // rock angle.
+    float hills = (1.0f - 0.6f * dry) * (12.0f * sin(p.x * 0.021f + 0.4f) * cos(p.y * 0.017f - 0.7f) + 4.0f * sin((p.x + p.y) * 0.033f));
+    // An escarpment: the ground steps up 24 m towards +x along a winding line near x = 25 m. Its bends turn parts of
+    // the face towards the staging sun and parts away from it, so the face shows light and shade.
+    float escarpment = 24.0f * smoothstep(-9.0f, 9.0f, escarpment_edge(p));
     // A massif with rounded crests in the far (+x, +z) corner. A smooth |sin| (radius 0.15) keeps the ridges free
     // of creases, and the crest height ramps in with a smoothstep, not a clamp, so it has no kink.
     float massif = massif_base(p);
     float s = sin(crest_phase(p));
     float crest = 1.0f - (sqrt(s * s + 0.0225f) - 0.15f) / (sqrt(1.0225f) - 0.15f);
     massif += 26.0f * crest * smoothstep(0.0f, 90.0f, massif);
-    // Dunes in the dry near (-x, -z) corner.
-    float dunes = patch_dryness(p) * 3.0f * (sin(p.x * 0.11f + p.y * 0.05f + 0.6f * sin(p.y * 0.023f)) + 1.0f);
+    // Dunes in the dry near (-x, -z) corner. Their ridges run across the staging sun's compass direction
+    // (-0.766, 0.643), so one flank faces the sun and the other lies in shade.
+    float dunes = dry * 3.0f * (sin(0.12f * (-0.766f * p.x + 0.643f * p.y) + 0.6f * sin((0.643f * p.x + 0.766f * p.y) * 0.023f)) + 1.0f);
     return 30.0f + hills + escarpment + massif + dunes;
 }
 

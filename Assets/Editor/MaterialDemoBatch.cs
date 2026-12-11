@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using DanielFuzesi.Terrain.Material.Samples;
@@ -81,6 +82,79 @@ public static class MaterialDemoBatch
             AssetDatabase.DeleteAsset(CheckFolder);
         }
         EditorApplication.Exit(exitCode);
+    }
+
+    /// <summary>
+    /// Relief of the patch shape (MaterialPatchShape, the C# mirror of MaterialPatch.compute) under the staging sun.
+    /// Batch: -batchmode -executeMethod MaterialDemoBatch.CheckShape (exit 0 pass, 1 fail).
+    /// </summary>
+    public static void CheckShape()
+    {
+        try
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<TerrainStagingProfile>(MaterialDemoSceneBuilder.ProfilePath);
+            if (profile == null) throw new InvalidOperationException("staging profile not found");
+            Vector3 toSun = -(Quaternion.Euler(profile.sunEuler) * Vector3.forward);
+            var dunes = new List<float>();
+            var face = new List<float>();
+            var grass = new List<float>();
+            float dunesSlope = 0f, faceSlope = 0f, grassSlope = 0f;
+            float top = float.MinValue;
+            for (int i = -255; i <= 255; i += 2)
+            {
+                for (int j = -255; j <= 255; j += 2)
+                {
+                    var p = new Vector2(i, j);
+                    float h = MaterialPatchShape.Height(p);
+                    top = Mathf.Max(top, h);
+                    float gx = MaterialPatchShape.Height(p - Vector2.right) - MaterialPatchShape.Height(p + Vector2.right);
+                    float gz = MaterialPatchShape.Height(p - Vector2.up) - MaterialPatchShape.Height(p + Vector2.up);
+                    Vector3 n = new Vector3(gx, 2f, gz).normalized;
+                    float ndl = Mathf.Max(0f, Vector3.Dot(n, toSun));
+                    float slope = Mathf.Acos(Mathf.Clamp(n.y, -1f, 1f)) * Mathf.Rad2Deg;
+                    float dry = MaterialPatchShape.Dryness(p);
+                    float edge = Mathf.Abs(MaterialPatchShape.EscarpmentEdge(p));
+                    float dome = MaterialPatchShape.MassifBase(p);
+                    if (edge < 9f && dome < 20f)
+                    {
+                        face.Add(ndl);
+                        faceSlope = Mathf.Max(faceSlope, slope);
+                    }
+                    else if (dry > 0.5f && edge > 15f && dome < 10f)
+                    {
+                        dunes.Add(ndl);
+                        dunesSlope = Mathf.Max(dunesSlope, slope);
+                    }
+                    else if (dry < 0.05f && edge > 15f && dome < 10f)
+                    {
+                        grass.Add(ndl);
+                        grassSlope = Mathf.Max(grassSlope, slope);
+                    }
+                }
+            }
+            float dunesSpread = Spread(dunes), faceSpread = Spread(face), grassSpread = Spread(grass);
+            CultureInfo c = CultureInfo.InvariantCulture;
+            Debug.Log(string.Format(c,
+                "[PatchShape] top {0:F1} m; dunes n {1} spread {2:F3} max slope {3:F1}; face n {4} spread {5:F3} max slope {6:F1}; grass n {7} spread {8:F3} max slope {9:F1}",
+                top, dunes.Count, dunesSpread, dunesSlope, face.Count, faceSpread, faceSlope, grass.Count, grassSpread, grassSlope));
+            bool pass = top < 240f && dunesSlope < 28f && grassSlope < 29f
+                && dunesSpread >= 0.40f && faceSpread >= 0.45f && grassSpread >= 0.20f;
+            if (!pass) Debug.LogError("[PatchShape] FAIL: limits are top < 240, dune slope < 28, grass slope < 29, spreads at least 0.40, 0.45, 0.20");
+            EditorApplication.Exit(pass ? 0 : 1);
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+            EditorApplication.Exit(1);
+        }
+    }
+
+    // 95th minus 5th percentile.
+    private static float Spread(List<float> values)
+    {
+        if (values.Count == 0) throw new InvalidOperationException("empty region");
+        values.Sort();
+        return values[(int)(0.95f * values.Count)] - values[(int)(0.05f * values.Count)];
     }
 
     private static void CompareLook(string label, DemoLook look, TerrainStagingProfile profile, List<string> differences, ref int equal)
