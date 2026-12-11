@@ -41,11 +41,12 @@ float patch_height(float2 p)
     // An escarpment: the ground steps up 24 m towards +x along a wavy line near x = 25 m.
     float edge = p.x - 25.0f - 14.0f * sin(p.y * 0.024f);
     float escarpment = 24.0f * smoothstep(-9.0f, 9.0f, edge);
-    // A massif with ridged crests in the far (+x, +z) corner.
-    float2 m = (p - float2(150.0f, 140.0f)) / 105.0f;
-    float massif = 135.0f * exp(-dot(m, m));
-    float crest = 1.0f - abs(sin(p.x * 0.047f + 1.3f * sin(p.y * 0.021f)));
-    massif += 26.0f * crest * saturate(massif / 70.0f);
+    // A massif with rounded crests in the far (+x, +z) corner. A smooth |sin| (radius 0.15) keeps the ridges free
+    // of creases, and smoothstep replaces saturate so the crest height has no kink.
+    float massif = massif_base(p);
+    float s = sin(crest_phase(p));
+    float crest = 1.0f - (sqrt(s * s + 0.0225f) - 0.15f) / (sqrt(1.0225f) - 0.15f);
+    massif += 26.0f * crest * smoothstep(0.0f, 90.0f, massif);
     // Dunes in the dry near (-x, -z) corner.
     float dunes = patch_dryness(p) * 3.0f * (sin(p.x * 0.11f + p.y * 0.05f + 0.6f * sin(p.y * 0.023f)) + 1.0f);
     return 30.0f + hills + escarpment + massif + dunes;
