@@ -14,11 +14,23 @@ uint rowLength;
 float normal_sample_step;
 float2 patch_sun_direction_xz; // towards the sun, unit length; zero turns terrain shadows off
 float patch_shadow_reach;      // metres
-float patch_gully_gain;        // curvature (1/m) to gully mask
 
 float patch_dryness(float2 p)
 {
     return smoothstep(0.10f, 0.45f, -(p.x + p.y) / 512.0f);
+}
+
+// Phase of the massif's crest pattern: crests where its sine is 0, valleys where it is +1 or -1.
+float crest_phase(float2 p)
+{
+    return p.x * 0.047f + 1.3f * sin(p.y * 0.021f);
+}
+
+// The massif's smooth dome in metres, before its crests.
+float massif_base(float2 p)
+{
+    float2 m = (p - float2(150.0f, 140.0f)) / 105.0f;
+    return 135.0f * exp(-dot(m, m));
 }
 
 // Metres; p in metres with the patch centred on the origin.
@@ -59,9 +71,10 @@ void material_patch(uint3 id : SV_DispatchThreadID)
     float temperature = 1.0f - 2.0f * saturate(h / 210.0f);
     _TexArray[int3(id.xy, node.index)] = float4(n.x, n.z, temperature, h / maxTerrainHeight);
 
-    // +1 on flat ground and ridges, towards -1 in hollows.
-    float curvature = (hx0 + hx1 + hz0 + hz1 - 4.0f * h) / (e * e);
-    float mask = 1.0f - 2.0f * saturate(curvature * patch_gully_gain);
+    // Gullies only where water would cut them: down the valleys between the massif's crests. +1 elsewhere
+    // (ridges and uneroded ground), -1 at the bottom of a gully, as the material's erosion mask expects.
+    float gully = smoothstep(0.75f, 0.98f, abs(sin(crest_phase(P)))) * smoothstep(25.0f, 80.0f, massif_base(P));
+    float mask = 1.0f - 2.0f * gully;
     // Horizon tangent towards the sun: the steepest rise over eight steps.
     float horizon = -1.0f;
     [loop] for (uint i = 1; i <= 8; i++)

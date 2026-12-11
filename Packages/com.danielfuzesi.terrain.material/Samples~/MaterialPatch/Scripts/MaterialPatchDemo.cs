@@ -30,8 +30,6 @@ namespace DanielFuzesi.Terrain.Material.Samples
         [SerializeField] private float maxTerrainHeight = 240f;
         [Tooltip("How far the terrain shadow march looks towards the sun, in metres.")]
         [SerializeField] private float shadowReach = 400f;
-        [Tooltip("Converts curvature (1/m) into the gully mask.")]
-        [SerializeField] private float gullyGain = 120f;
         [Tooltip("Distance the material fades into haze by, in metres.")]
         [SerializeField] private float coveredDistance = 4000f;
         [Tooltip("Depth of the side walls below the lowest edge point, in metres.")]
@@ -89,7 +87,6 @@ namespace DanielFuzesi.Terrain.Material.Samples
             bool hasDirection = sunXZ.sqrMagnitude > 1e-6f;
             patchCompute.SetVector("patch_sun_direction_xz", hasDirection ? sunXZ.normalized : Vector2.zero);
             patchCompute.SetFloat("patch_shadow_reach", hasDirection ? shadowReach : 0f);
-            patchCompute.SetFloat("patch_gully_gain", gullyGain);
 
             new TerrainLeafFrame(keys, null, new Vector2(-0.5f, -0.5f), true).BindPerFrame(patchCompute, kernel);
             int groups = Mathf.CeilToInt(RowLength / 8f);

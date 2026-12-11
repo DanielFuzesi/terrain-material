@@ -585,7 +585,6 @@ MonoBehaviour:
   leafLevel: 3
   maxTerrainHeight: 240
   shadowReach: 400
-  gullyGain: 120
   coveredDistance: 4000
   baseDepth: 40
 --- !u!1660057539 &9223372036854775807
