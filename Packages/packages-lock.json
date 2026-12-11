@@ -10,7 +10,7 @@
       }
     },
     "com.danielfuzesi.terrain.quadtree": {
-      "version": "https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.1.0",
+      "version": "https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.2.0",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -20,7 +20,7 @@
         "com.unity.render-pipelines.universal": "17.3.0",
         "com.unity.modules.physics": "1.0.0"
       },
-      "hash": "57166dabce381a4e892d7014a1e1064c0ecdcd0b"
+      "hash": "28895fef3acf8711bcdf7c57dc29a19cdaeaf964"
     },
     "com.unity.bindings.openimageio": {
       "version": "1.0.2",
