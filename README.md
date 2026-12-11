@@ -9,9 +9,9 @@ What it does:
 - Parallax mapping that fades with distance, and triplanar mapping where the ground is steep.
 - A haze skybox shader and a custom material inspector.
 
-![A floating terrain patch with rock, grass and sand textures](docs/terrain-material.png)
+![A floating terrain patch with rock, grass and sand textures, seen from a three-quarter view](docs/terrain-material.png)
 
-The screenshot shows the Material Patch sample: a floating patch drawn with three CC0 texture sets from ambientCG. It needs Terrain Quadtree but no world generator. In this repository the demo is in `Assets/Demo`.
+The screenshot shows this repository's demo scene with the full material: a floating patch drawn with three CC0 texture sets from ambientCG. It needs Terrain Quadtree but no world generator. In the demo the patch blends from flat staging colours to the full material and back. `Assets/README.md` explains how to run it, capture screenshots and videos, and use the material in another project. The package's Material Patch sample is the same patch without the staging.
 
 ## Install
 
