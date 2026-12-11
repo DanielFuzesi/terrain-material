@@ -44,7 +44,7 @@ float patch_height(float2 p)
     float edge = p.x - 25.0f - 14.0f * sin(p.y * 0.024f);
     float escarpment = 24.0f * smoothstep(-9.0f, 9.0f, edge);
     // A massif with rounded crests in the far (+x, +z) corner. A smooth |sin| (radius 0.15) keeps the ridges free
-    // of creases, and smoothstep replaces saturate so the crest height has no kink.
+    // of creases, and the crest height ramps in with a smoothstep, not a clamp, so it has no kink.
     float massif = massif_base(p);
     float s = sin(crest_phase(p));
     float crest = 1.0f - (sqrt(s * s + 0.0225f) - 0.15f) / (sqrt(1.0225f) - 0.15f);

@@ -25,7 +25,7 @@ namespace DanielFuzesi.Terrain.Material.Samples
             float edge = p.x - 25.0f - 14.0f * Mathf.Sin(p.y * 0.024f);
             float escarpment = 24.0f * SmoothStep(-9.0f, 9.0f, edge);
             // A massif with rounded crests in the far (+x, +z) corner. A smooth |sin| (radius 0.15) keeps the ridges
-            // free of creases, and SmoothStep replaces Clamp01 so the crest height has no kink.
+            // free of creases, and the crest height ramps in with SmoothStep, not a clamp, so it has no kink.
             Vector2 m = (p - new Vector2(150.0f, 140.0f)) / 105.0f;
             float massif = 135.0f * Mathf.Exp(-Vector2.Dot(m, m));
             float s = Mathf.Sin(p.x * 0.047f + 1.3f * Mathf.Sin(p.y * 0.021f));
