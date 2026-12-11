@@ -41,7 +41,7 @@ namespace DanielFuzesi.Terrain.Material.Samples
             float massif = MassifBase(p);
             float s = Mathf.Sin(p.x * 0.047f + 1.3f * Mathf.Sin(p.y * 0.021f));
             float crest = 1.0f - (Mathf.Sqrt(s * s + 0.0225f) - 0.15f) / (Mathf.Sqrt(1.0225f) - 0.15f);
-            massif += 26.0f * crest * SmoothStep(0.0f, 90.0f, massif);
+            massif += 26.0f * crest * SmoothStep(20.0f, 90.0f, massif);
             // Dunes in the dry near (-x, -z) corner. Their ridges run across the staging sun's compass direction
             // (-0.766, 0.643), so one flank faces the sun and the other lies in shade.
             float dunes = dry * 3.0f * (Mathf.Sin(0.12f * (-0.766f * p.x + 0.643f * p.y) + 0.6f * Mathf.Sin((0.643f * p.x + 0.766f * p.y) * 0.023f)) + 1.0f);
