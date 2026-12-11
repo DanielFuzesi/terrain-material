@@ -11,7 +11,9 @@ namespace DanielFuzesi.Terrain.Material.Samples
         /// <summary>0 in the wet half, rising to 1 towards the dry near (-x, -z) corner.</summary>
         public static float Dryness(Vector2 p)
         {
-            return SmoothStep(0.10f, 0.45f, -(p.x + p.y) / 512.0f);
+            // Distance into the dry corner along the diagonal, with a wavy border so sand and grass interlock at patch scale.
+            float d = -(p.x + p.y) + 38.0f * Mathf.Sin(p.x * 0.029f - p.y * 0.017f + 1.1f) + 22.0f * Mathf.Sin(p.y * 0.061f + p.x * 0.037f + 2.3f);
+            return SmoothStep(0.10f, 0.45f, d / 512.0f);
         }
 
         /// <summary>Height in metres; p in metres with the patch centred on the origin.</summary>
