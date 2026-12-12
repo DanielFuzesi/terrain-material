@@ -123,8 +123,9 @@ public static class MaterialDemoSceneBuilder
         // Softer terrain shadow edges than the default 0.06.
         terrain.SetFloat("_TerrainShadowSoftness", 0.15f);
         terrain.SetFloat("_DebugMode", 0f);
-        terrain.SetFloat("_USE_PARALLAX_MAPPING", 1f);
-        terrain.SetFloat("_USE_TRIPLANAR_MAPPING", 1f);
+        // Integer toggles: the inspector reads these ints, the keywords below switch the shader variants.
+        terrain.SetInteger("_USE_PARALLAX_MAPPING", 1);
+        terrain.SetInteger("_USE_TRIPLANAR_MAPPING", 1);
         terrain.shaderKeywords = new[] { "_DEBUGMODE_OFF", "_USE_PARALLAX_MAPPING_ON", "_USE_TRIPLANAR_MAPPING_ON" };
         terrain = SaveMaterial(terrain, TerrainMaterialPath);
 
