@@ -1,17 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-12)
 
+- Getting Started window (Window > Terrain > Material > Getting Started): what the package does, the Git URLs to add
+  in order, the steps to set up a scene, and buttons that open the demo scene (importing the Material Patch sample
+  when needed), copy the URLs and open the README. It opens once per project after install, never in batch mode, and
+  remembers that in the project's UserSettings folder.
+- Terrain Quadtree 0.2.0 or later is required (was 0.1.0).
+- The package now lists the built-in UI Toolkit module (com.unity.modules.uielements) it uses.
 - Material Patch sample: the patch is a baked copy of the 8 km Terrain Worldgen demo patch (seed root 104729), read by
   the new BakedPatchSource from Data/MaterialPatchTerrain.bytes; the sample still needs only Terrain Quadtree.
 - Material Patch sample: MaterialPatchDemo takes any TerrainHeightSource, builds its side walls from the generated
   heights and can draw an optional overlay material; the procedural demo terrain is removed.
 - Material Patch sample: parallax and triplanar mapping are on, the sample material is set up for the 8 km patch, and
-  a README explains the sample.
-- Repository demo project: generates the same patch live with Terrain Worldgen 0.1.1 and Terrain Quadtree 0.2.0 on the
+  a short README explains the sample.
+- Repository demo project: generates the same patch live with Terrain Worldgen through its quadtree bridge on the
   shared staging, loops from flat staging colours to the full material, and has a square capture tool for screenshots
-  and one-loop videos and a square README image.
-- No change to the package code.
+  and one-loop videos and a square README image. It uses Terrain Quadtree 0.3.0 and Terrain Worldgen 0.2.0.
+- The window is the only package code change since 0.1.0.
 
 ## 0.1.0 (2026-12-11)
 

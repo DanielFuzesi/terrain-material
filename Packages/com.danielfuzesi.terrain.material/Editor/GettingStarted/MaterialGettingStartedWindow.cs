@@ -1,0 +1,80 @@
+namespace DanielFuzesi.Terrain.Material.Editor
+{
+    using UnityEditor;
+    using UnityEngine.UIElements;
+
+    /// <summary>Getting Started page of the package. Opens once per project after install, and again from the Window menu.</summary>
+    public sealed class MaterialGettingStartedWindow : EditorWindow
+    {
+        public const string MenuPath = "Window/Terrain/Material/Getting Started";
+        public const string ShownKey = "DanielFuzesi.Terrain.Material.GettingStartedShown";
+        public const string PackageName = "com.danielfuzesi.terrain.material";
+        public const string SampleName = "Material Patch";
+        public const string DemoScenePath = "Assets/DemoStaged/MaterialPatchStaged.unity";
+        public const string ReadmeUrl = "https://github.com/DanielFuzesi/terrain-material#readme";
+        public const string Title = "Terrain Material";
+
+        public const string QuadtreeUrl = "https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.3.0";
+        public const string MaterialUrl = "https://github.com/DanielFuzesi/terrain-material.git?path=/Packages/com.danielfuzesi.terrain.material#v0.2.0";
+        public const string WorldgenUrl = "https://github.com/DanielFuzesi/terrain-worldgen.git?path=/Packages/com.danielfuzesi.terrain.worldgen#v0.2.0";
+
+        private const string PendingKey = "DanielFuzesi.Terrain.Material.GettingStartedPendingScene";
+
+        [InitializeOnLoadMethod]
+        private static void OnLoad() => GettingStartedPage.Startup<MaterialGettingStartedWindow>(ShownKey, Title, PendingKey);
+
+        [MenuItem(MenuPath)]
+        public static void Open() => GettingStartedPage.Open<MaterialGettingStartedWindow>(Title);
+
+        public static VisualElement CreateView() => GettingStartedPage.Build(Spec());
+
+        public static string OpenDemoScene() => GettingStartedPage.OpenDemo(Spec());
+
+        public static bool ShouldOpenOnLoad(bool batchMode, string storedFlag) => GettingStartedPage.ShouldOpenOnLoad(batchMode, false, storedFlag);
+
+        public void CreateGUI() => rootVisualElement.Add(CreateView());
+
+        private static GettingStartedSpec Spec() => new GettingStartedSpec
+        {
+            Title = Title,
+            Version = GettingStartedPage.PackageVersion(typeof(MaterialGettingStartedWindow)),
+            MenuPath = MenuPath,
+            Summary = "Terrain Material is a tessellated URP material for Terrain Quadtree leaves: it blends three texture layers by weight and height, turns steep ground to rock, and adds parallax, triplanar cliffs, snow, gully sediment and terrain shadows. A haze skybox shader shares its distance fog, and a custom inspector groups its settings.",
+            InstallIntro = "In the Package Manager choose + > Install package from git URL and add, in this order:",
+            Modules = new[]
+            {
+                new GettingStartedModule { Name = "Terrain Quadtree", Url = QuadtreeUrl, Chip = "required" },
+                new GettingStartedModule { Name = "Terrain Material", Url = MaterialUrl, Chip = "this package" },
+                new GettingStartedModule
+                {
+                    Name = "Terrain Worldgen",
+                    Url = WorldgenUrl,
+                    Chip = "optional",
+                    Note = "It writes the layer weights the material blends, through its Quadtree Worldgen Source.",
+                },
+            },
+            InstallNote = "Add Terrain Quadtree first: Unity does not resolve Git dependencies between packages. Requirements: Unity 6000.3, URP 17.3 with the Forward+ rendering path, linear colour space.",
+            Sections = new[]
+            {
+                new GettingStartedSection
+                {
+                    Heading = "Set up a scene",
+                    Numbered = true,
+                    Lines = new[]
+                    {
+                        "In your URP renderer asset, set Rendering Path to Forward+.",
+                        "Set up Terrain Quadtree (Window > Terrain > Quadtree > Getting Started) with a height source that writes height, normal, temperature, the surface mask and three layer weights (0 rock, 1 default ground, 2 sand): Terrain Worldgen's Quadtree Worldgen Source, or your own TerrainHeightSource.",
+                        "Create a material with the Custom/ProceduralTerrain shader, give its Mountain, Plains and Desert biomes (Biomes tab) albedo, normal and height textures, and set it as the Instanced Material of the Linear Quad Tree Manager.",
+                        "Optional: a skybox material with the Custom/HazeSky shader; the terrain material's Atmosphere section keeps the two in step.",
+                    },
+                    After = "The Material Patch sample draws a baked copy of the Terrain Worldgen demo patch with a ready material (Materials/MaterialPatchTerrain.mat) and needs only Terrain Quadtree.",
+                },
+            },
+            DemoScenePath = DemoScenePath,
+            PackageName = PackageName,
+            SampleName = SampleName,
+            ReadmeUrl = ReadmeUrl,
+            PendingKey = PendingKey,
+        };
+    }
+}

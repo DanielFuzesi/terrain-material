@@ -5,8 +5,9 @@
       "depth": 0,
       "source": "embedded",
       "dependencies": {
-        "com.danielfuzesi.terrain.quadtree": "0.1.0",
-        "com.unity.render-pipelines.universal": "17.3.0"
+        "com.danielfuzesi.terrain.quadtree": "0.2.0",
+        "com.unity.render-pipelines.universal": "17.3.0",
+        "com.unity.modules.uielements": "1.0.0"
       }
     },
     "com.danielfuzesi.terrain.quadtree": {
