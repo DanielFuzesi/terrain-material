@@ -19,9 +19,9 @@ Requirements: Unity 6000.3, URP 17.3 with the Forward+ rendering path, linear co
        https://github.com/DanielFuzesi/terrain-material.git?path=/Packages/com.danielfuzesi.terrain.material#v0.2.0
 
 2. In your URP renderer asset, set Rendering Path to Forward+.
-3. Set up Terrain Quadtree (Window > Terrain > Quadtree > Getting Started) with a height source that writes height, normal, temperature, the surface mask and three layer weights (0 rock, 1 default ground, 2 sand): Terrain Worldgen's Quadtree Worldgen Source, or your own `TerrainHeightSource`.
+3. Set up Terrain Quadtree (Window > Terrain > Quadtree > Getting Started) with a height source that writes height, normal, temperature, the surface mask and three layer weights (0 rock, 1 default ground, 2 sand): Terrain Worldgen's Quadtree Worldgen Source, set up as Window > Terrain > Worldgen > Getting Started describes (Generate with Terrain Quadtree installed, Heights Compute, Seed Manager, the manager's Height Source), or your own `TerrainHeightSource`.
 4. Create a material with the `Custom/ProceduralTerrain` shader, give its Mountain, Plains and Desert biomes (Biomes tab) albedo, normal and height textures, and set it as the Instanced Material of the Linear Quad Tree Manager.
-5. Optional: a skybox material with the `Custom/HazeSky` shader; the terrain material's Atmosphere section keeps the two in step.
+5. Optional: a skybox material with the `Custom/HazeSky` shader, set as the Skybox Material under Window > Rendering > Lighting > Environment; the terrain material's Atmosphere section keeps the two in step.
 
 Terrain Worldgen (optional) writes the layer weights the material blends, through its Quadtree Worldgen Source:
 
