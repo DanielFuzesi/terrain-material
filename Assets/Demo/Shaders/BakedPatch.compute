@@ -1,0 +1,48 @@
+#pragma kernel baked_patch
+
+// Fills each leaf of a fixed square patch from a baked grid (BakedPatchSource.cs describes the file): height, normal
+// and temperature (_TexArray), the gully mask and sun horizon (_ErosionMaskArray) and the three layer weights, stored
+// exactly as a generating kernel stores them.
+#include "Packages/com.danielfuzesi.terrain.quadtree/Shaders/QuadTree/TerrainLeafGeneration.hlsl"
+#include "Packages/com.danielfuzesi.terrain.material/Shaders/Terrain/TerrainMaterialLayers.hlsl"
+
+RWTexture2DArray<float4> _TexArray;
+RWTexture2DArray<float2> _ErosionMaskArray;
+RWStructuredBuffer<float> biome_weights_buffer;
+float maxTerrainHeight;
+uint rowLength;
+
+StructuredBuffer<uint> baked_terrain; // 5 words per grid point, rows south to north, x fastest
+uint baked_grid;                      // grid points per side
+float baked_texel;                    // metres between grid points
+
+float low_half(uint word) { return f16tof32(word & 0xffff); }
+float high_half(uint word) { return f16tof32(word >> 16); }
+
+[numthreads(8,8,1)]
+void baked_patch(uint3 id : SV_DispatchThreadID)
+{
+    QuadTreeKey node;
+    float2 P;
+    float step;
+    if (!terrain_leaf_begin(id, node, P, step)) return;
+
+    // The patch is centred on the world origin, so the centre grid point sits at P = 0.
+    int half_grid = (int)(baked_grid - 1) / 2;
+    int2 g = clamp((int2)round(P / baked_texel) + half_grid, 0, (int)baked_grid - 1);
+    uint base = ((uint)g.y * baked_grid + (uint)g.x) * 5;
+    uint w0 = baked_terrain[base];
+    uint w1 = baked_terrain[base + 1];
+    uint w2 = baked_terrain[base + 2];
+    uint w3 = baked_terrain[base + 3];
+    uint w4 = baked_terrain[base + 4];
+
+    _TexArray[int3(id.xy, node.index)] = float4(low_half(w1), high_half(w1), low_half(w2), asfloat(w0));
+    _ErosionMaskArray[int3(id.xy, node.index)] = float2(high_half(w2), low_half(w3));
+
+    uint baseIndex = (id.y * rowLength + id.x) * TERRAIN_MATERIAL_LAYER_COUNT
+        + (uint)node.index * rowLength * rowLength * TERRAIN_MATERIAL_LAYER_COUNT;
+    biome_weights_buffer[baseIndex + 0] = high_half(w3);
+    biome_weights_buffer[baseIndex + 1] = low_half(w4);
+    biome_weights_buffer[baseIndex + 2] = high_half(w4);
+}

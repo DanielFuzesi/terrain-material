@@ -63,8 +63,8 @@ Material:
         m_Scale: {x: 70, y: 70}
         m_Offset: {x: 0, y: 0}
     m_Ints:
-    - _USE_PARALLAX_MAPPING: 1
-    - _USE_TRIPLANAR_MAPPING: 1
+    - _USE_PARALLAX_MAPPING: 0
+    - _USE_TRIPLANAR_MAPPING: 0
     m_Floats:
     - _BlendDepth: 0.1
     - _BlendHeightStrength: 0.5
@@ -104,14 +104,14 @@ Material:
     - _PlainsVariationRotation: 1
     - _PlainsVariationScale: 40
     - _SedimentStrength: 0.75
-    - _SlopeRockEnd: 42
-    - _SlopeRockStart: 30
+    - _SlopeRockEnd: 50
+    - _SlopeRockStart: 35
     - _SnowBlend: 0.08
     - _SnowGullyFill: 0.1
     - _SnowMaxSlope: 55
-    - _SnowSunAzimuth: 180
+    - _SnowSunAzimuth: 310
     - _SnowSunExposure: 0.1
-    - _SnowTemperature: -0.6
+    - _SnowTemperature: -0.84
     - _SunHazePower: 8
     - _TerrainShadowSoftness: 0.15
     - _TerrainShadowStrength: 1

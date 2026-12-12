@@ -7,11 +7,12 @@ using UnityEngine;
 
 /// <summary>
 /// Connects the Material Patch demo to the staging capture. The capture waits until the patch is built, and the
-/// orbit camera stands still while a capture runs. Options for proof captures (command line of the capture player):
-///   -demoCapturePose closeup     the camera looks at the escarpment from close by instead of the staging pose
-///   -demoCaptureParallax 0       parallax off on the patch material
+/// orbit camera stands still while a capture runs. Options for diagnosis captures (command line of the capture player):
+///   -demoCaptureParallax 0       parallax off on the patch material (a player build may strip the variant without
+///                                parallax, so this is a diagnosis aid only)
 ///   -demoCaptureSlopeRock 0      slope rock off (both slope angles 90 degrees)
-/// Writes no files of its own; capture.json lists the options in force.
+/// Writes no files of its own; capture.json lists the options in force and the patch it shows (seed root, size and
+/// grid points per side).
 /// </summary>
 [DefaultExecutionOrder(-50)]
 public sealed class MaterialPatchCaptureSource : MonoBehaviour, IStagingCaptureSource
@@ -19,8 +20,8 @@ public sealed class MaterialPatchCaptureSource : MonoBehaviour, IStagingCaptureS
     [SerializeField] private MaterialPatchDemo patch;
     [SerializeField] private PatchOrbitCamera orbit;
     [SerializeField] private Camera viewCamera;
+    [SerializeField] private FixedSeedWorldgenSource seeds;
 
-    private bool closeup;
     private bool parallax = true;
     private bool slopeRock = true;
     private bool applied;
@@ -31,7 +32,6 @@ public sealed class MaterialPatchCaptureSource : MonoBehaviour, IStagingCaptureS
 
     private void Awake()
     {
-        closeup = Argument("-demoCapturePose") == "closeup";
         parallax = Argument("-demoCaptureParallax") != "0";
         slopeRock = Argument("-demoCaptureSlopeRock") != "0";
     }
@@ -49,16 +49,6 @@ public sealed class MaterialPatchCaptureSource : MonoBehaviour, IStagingCaptureS
         applied = true;
     }
 
-    private void LateUpdate()
-    {
-        if (!closeup || !StagingRig.CaptureActive || viewCamera == null) return;
-        // Close look at the escarpment face, so parallax and slope rock fill the frame.
-        var target = new Vector3(25f, MaterialPatchShape.Height(new Vector2(25f, 0f)) - 4f, 0f);
-        Vector3 position = target + new Vector3(-30f, 9f, -22f);
-        position.y = Mathf.Max(position.y, MaterialPatchShape.Height(new Vector2(position.x, position.z)) + 4f);
-        viewCamera.transform.SetPositionAndRotation(position, Quaternion.LookRotation(target - position, Vector3.up));
-    }
-
     public IEnumerator WritePoseFiles(string folder, string poseName, List<string> written)
     {
         yield break;
@@ -66,7 +56,11 @@ public sealed class MaterialPatchCaptureSource : MonoBehaviour, IStagingCaptureS
 
     public string DescribeJson()
     {
-        return "{ \"name\": \"materialPatch\", \"closeup\": " + Bool(closeup) + ", \"parallax\": " + Bool(parallax)
+        int seedRoot = seeds != null ? seeds.SeedRoot : 0;
+        int patchSize = patch != null ? patch.PatchSize : 0;
+        int resolution = patch != null ? (1 << patch.LeafLevel) * 64 + 1 : 0;
+        return "{ \"name\": \"materialPatch\", \"seedRoot\": " + seedRoot + ", \"patchSize\": " + patchSize
+               + ", \"resolution\": " + resolution + ", \"parallax\": " + Bool(parallax)
                + ", \"slopeRock\": " + Bool(slopeRock) + " }";
     }
 

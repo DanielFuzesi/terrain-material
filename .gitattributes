@@ -8,3 +8,4 @@
 *.hdr binary
 *.fbx binary
 *.asset.bin binary
+*.bytes binary

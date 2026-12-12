@@ -151,7 +151,7 @@ MonoBehaviour:
   viewCamera: {fileID: 419912463}
   sun: {fileID: 1675531737}
   subject: {fileID: 1889154752}
-  subjectSize: 512
+  subjectSize: 8000
   frameCamera: 1
   rotateSubject: 0
   backgroundColour: {r: 0.79, g: 0.83, b: 0.86, a: 1}
@@ -280,8 +280,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 454b3d87cb7833849909b3ab775c0dce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DanielFuzesi.Terrain.Material.Samples.PatchOrbitCamera
-  target: {x: 0, y: 25.6, z: 0}
-  distance: 1280
+  target: {x: 0, y: 400, z: 0}
+  distance: 20000
   pitchDegrees: 28
   startYawDegrees: 225
   degreesPerSecond: 3
@@ -541,6 +541,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1889154752}
   - component: {fileID: 1889154753}
+  - component: {fileID: 1889154754}
   m_Layer: 0
   m_Name: Material Patch
   m_TagString: Untagged
@@ -577,16 +578,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DanielFuzesi.Terrain.Material.Samples.MaterialPatchDemo
   terrainMaterial: {fileID: 2100000, guid: 8f1274757ced4b242b53308991245a4e, type: 2}
-  patchCompute: {fileID: 7200000, guid: d4fb3c5da01cd044cac85a74b1cf9233, type: 3}
+  heightSource: {fileID: 1889154754}
   viewCamera: {fileID: 419912463}
-  sun: {fileID: 1675531737}
   sides: {fileID: 1876208845}
-  patchSize: 512
-  leafLevel: 3
-  maxTerrainHeight: 240
-  shadowReach: 400
-  coveredDistance: 4000
-  baseDepth: 40
+  patchSize: 8000
+  leafLevel: 2
+  maxTerrainHeight: 3500
+  coveredDistance: 62500
+  baseDepth: 450
+--- !u!114 &1889154754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1889154751}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89c0150c42cad4c40a99ab11d2e7d411, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DanielFuzesi.Terrain.Material.Samples.BakedPatchSource
+  bakedCompute: {fileID: 7200000, guid: e81b35d48046a7446a548a1096e2118a, type: 3}
+  bakedTerrain: {fileID: 4900000, guid: 4c17df33851e64044aa0816ea71f3d85, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

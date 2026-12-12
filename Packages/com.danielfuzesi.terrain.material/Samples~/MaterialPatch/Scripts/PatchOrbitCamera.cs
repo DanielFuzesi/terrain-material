@@ -4,7 +4,7 @@ namespace DanielFuzesi.Terrain.Material.Samples
 
     /// <summary>
     /// Circles the camera slowly around the patch: yaw and pitch in degrees around the target, distance in metres.
-    /// The defaults frame a 512 m patch from a three-quarter view and turn once every two minutes.
+    /// The scene sets them from the patch size: a three-quarter view that turns once every two minutes.
     /// </summary>
     public sealed class PatchOrbitCamera : MonoBehaviour
     {

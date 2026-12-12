@@ -1,6 +1,8 @@
 using System;
+using System.IO;
 using DanielFuzesi.Terrain.Material.Samples;
 using DanielFuzesi.Terrain.Staging;
+using DanielFuzesi.Terrain.Worldgen;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -10,9 +12,10 @@ using Object = UnityEngine.Object;
 
 /// <summary>
 /// Builds the Material Patch demo: texture import settings, the patch and side materials and the demo scene
-/// (Assets/DemoStaged/MaterialPatchStaged.unity, the shared staging rig). The package sample's scene
-/// (Samples~/MaterialPatch/MaterialPatch.unity) is kept as a file and checked by MaterialDemoBatch.CheckSampleBake.
-/// Never writes into Assets/TerrainStaging.
+/// (Assets/DemoStaged/MaterialPatchStaged.unity, the shared staging rig), whose patch is generated live by Terrain
+/// Worldgen with the seeds and settings of terrain-worldgen's Floating Patch demo. The package sample's scene
+/// (Samples~/MaterialPatch/MaterialPatch.unity) is kept as a file, updated by UpdateSampleScene and checked by
+/// MaterialDemoBatch.CheckSampleBake. Never writes into Assets/TerrainStaging.
 /// Batch: -batchmode -executeMethod MaterialDemoSceneBuilder.Build
 /// </summary>
 public static class MaterialDemoSceneBuilder
@@ -22,12 +25,27 @@ public static class MaterialDemoSceneBuilder
     private const string TexturesPath = "Assets/Demo/Textures";
     private const string TerrainMaterialPath = "Assets/Demo/Materials/MaterialPatchTerrain.mat";
     private const string SidesMaterialPath = "Assets/Demo/Materials/PatchSides.mat";
-    private const string ComputePath = "Assets/Demo/Shaders/MaterialPatch.compute";
+    public const string HeightsComputePath = "Assets/DemoWorldgen/Generated/TerrainHeights.compute";
+    public const string SamplingComputePath = "Assets/DemoWorldgen/Generated/TerrainNoiseSampling.compute";
+    public const string BakedComputePath = "Assets/Demo/Shaders/BakedPatch.compute";
+    public const string BakedTerrainPath = "Assets/Demo/Data/MaterialPatchTerrain.bytes";
+    public const string SampleScenePath = "Packages/com.danielfuzesi.terrain.material/Samples~/MaterialPatch/MaterialPatch.unity";
+    private const string SampleUpdateFolder = "Assets/__SampleSceneUpdate";
     private const string StagingColoursShaderPath = "Assets/DemoTools/MaterialPatchStagingColours.shader";
     public const string StagedScenePath = "Assets/DemoStaged/MaterialPatchStaged.unity";
     public const string ProfilePath = "Assets/TerrainStaging/TerrainStaging.asset";
     private const string RigPath = "Assets/TerrainStaging/StagingRig.prefab";
-    private const float PatchSize = 512f;
+
+    // The patch of terrain-worldgen's Floating Patch demo: 8 km wide, 257 x 257 points (leaf level 2, 64 quads per
+    // leaf, 31.25 m texels), heights up to 3500 m, seed root 104729.
+    public const float PatchSize = 8000f;
+    public const int LeafLevel = 2;
+    public const float MaxTerrainHeight = 3500f;
+    // Haze distance: the old 512 m demo's 4000 m scaled to 8 km, so the hero pose stays below the haze start.
+    public const float CoveredDistance = 62500f;
+    public const float BaseDepth = 450f;
+    public const float ShadowReach = 6000f;
+    public const int SeedRoot = 104729;
 
     // Scene values of the demo: the patch is drawn in world space, so the orbit camera turns instead of the patch.
     public const float SubjectSize = PatchSize;
@@ -91,13 +109,15 @@ public static class MaterialDemoSceneBuilder
         terrain.SetFloat("_ParallaxFadeEnd", 250f);
         terrain.SetFloat("_TextureWorldSize", 1000f);
         terrain.SetFloat("_TilingVariationCells", 1.5f);
-        terrain.SetFloat("_SlopeRockStart", 30f);
-        terrain.SetFloat("_SlopeRockEnd", 42f);
-        terrain.SetFloat("_SnowTemperature", -0.6f);
+        // Snow on the cold high ground only: at -0.6, and faintly still at -0.8, the cold lowland near the south-west
+        // corner of the 8 km patch showed an isolated snow field.
+        terrain.SetFloat("_SnowTemperature", -0.84f);
+        // The staging sun shines from the north-west (towards the sun xz (-0.766, 0.643)): 310 degrees from +Z towards +X.
+        terrain.SetFloat("_SnowSunAzimuth", 310f);
         terrain.SetColor("_ShadeColor", new Color(0.30f, 0.36f, 0.46f, 1f));
         terrain.SetColor("_SunHazeColor", new Color(0.25f, 0.20f, 0.15f, 1f));
         terrain.SetFloat("_HorizonFadeStart", 0.6f);
-        // Softer terrain shadow edges than the default 0.06, so the shadow edges on the dunes stay smooth at 2 m texels.
+        // Softer terrain shadow edges than the default 0.06.
         terrain.SetFloat("_TerrainShadowSoftness", 0.15f);
         terrain.SetFloat("_DebugMode", 0f);
         terrain.SetFloat("_USE_PARALLAX_MAPPING", 1f);
@@ -129,11 +149,13 @@ public static class MaterialDemoSceneBuilder
         Camera camera = rig.GetComponentInChildren<Camera>();
         Light sun = rig.GetComponentInChildren<Light>();
 
-        GameObject patchObject = CreatePatch(camera, sun);
+        GameObject patchObject = CreatePatch(camera);
         // The patch is drawn in world space, so the rig cannot turn it: the camera circles instead.
         rig.Configure(profile, camera, sun, patchObject.transform, SubjectSize, FrameCamera, RotateSubject);
         rig.Apply();
         PrefabUtility.RecordPrefabInstancePropertyModifications(rig);
+        // The worldgen bridge reads the sun direction for the terrain shadows from RenderSettings.sun.
+        RenderSettings.sun = sun;
 
         var orbit = camera.gameObject.AddComponent<PatchOrbitCamera>();
         ConfigureOrbit(orbit, profile);
@@ -142,6 +164,7 @@ public static class MaterialDemoSceneBuilder
         so.FindProperty("patch").objectReferenceValue = patchObject.GetComponent<MaterialPatchDemo>();
         so.FindProperty("orbit").objectReferenceValue = orbit;
         so.FindProperty("viewCamera").objectReferenceValue = camera;
+        so.FindProperty("seeds").objectReferenceValue = patchObject.GetComponent<FixedSeedWorldgenSource>();
         so.ApplyModifiedPropertiesWithoutUndo();
         AddShowcaseTarget(patchObject);
 
@@ -188,13 +211,31 @@ public static class MaterialDemoSceneBuilder
         }
     }
 
-    private static GameObject CreatePatch(Camera camera, Light sun)
+    private static GameObject CreatePatch(Camera camera)
     {
         var terrain = Load<Material>(TerrainMaterialPath);
         var sidesMaterial = Load<Material>(SidesMaterialPath);
-        var compute = Load<ComputeShader>(ComputePath);
+        var heights = Load<ComputeShader>(HeightsComputePath);
         var patchObject = new GameObject("Material Patch");
         var demo = patchObject.AddComponent<MaterialPatchDemo>();
+
+        // Height source: the worldgen bridge with the Floating Patch demo's seeds. The SeedManager sits on a child, so
+        // it is not moved to DontDestroyOnLoad.
+        var seedObject = new GameObject("Seed Manager");
+        seedObject.transform.SetParent(patchObject.transform, false);
+        seedObject.AddComponent<SeedManager>();
+        var worldgen = patchObject.AddComponent<QuadtreeWorldgenSource>();
+        var worldgenSo = new SerializedObject(worldgen);
+        worldgenSo.FindProperty("heightsCompute").objectReferenceValue = heights;
+        worldgenSo.FindProperty("shadowReach").floatValue = ShadowReach;
+        worldgenSo.ApplyModifiedPropertiesWithoutUndo();
+        var fixedSeeds = patchObject.AddComponent<FixedSeedWorldgenSource>();
+        var seedsSo = new SerializedObject(fixedSeeds);
+        seedsSo.FindProperty("worldgen").objectReferenceValue = worldgen;
+        seedsSo.FindProperty("heightsCompute").objectReferenceValue = heights;
+        seedsSo.FindProperty("seedRoot").intValue = SeedRoot;
+        seedsSo.ApplyModifiedPropertiesWithoutUndo();
+
         var sidesObject = new GameObject("Patch Sides");
         sidesObject.transform.SetParent(patchObject.transform, false);
         var filter = sidesObject.AddComponent<MeshFilter>();
@@ -204,14 +245,89 @@ public static class MaterialDemoSceneBuilder
 
         var so = new SerializedObject(demo);
         so.FindProperty("terrainMaterial").objectReferenceValue = terrain;
-        so.FindProperty("patchCompute").objectReferenceValue = compute;
+        so.FindProperty("heightSource").objectReferenceValue = fixedSeeds;
         so.FindProperty("viewCamera").objectReferenceValue = camera;
-        so.FindProperty("sun").objectReferenceValue = sun;
         so.FindProperty("sides").objectReferenceValue = filter;
-        // Leaf level 3 (1 m texels) instead of 2: finer terrain shadow edges on the dunes.
-        so.FindProperty("leafLevel").intValue = 3;
+        SetPatchValues(so);
         so.ApplyModifiedPropertiesWithoutUndo();
         return patchObject;
+    }
+
+    // The patch values shared by the demo scene and the sample scene.
+    private static void SetPatchValues(SerializedObject demo)
+    {
+        demo.FindProperty("patchSize").intValue = (int)PatchSize;
+        demo.FindProperty("leafLevel").intValue = LeafLevel;
+        demo.FindProperty("maxTerrainHeight").floatValue = MaxTerrainHeight;
+        demo.FindProperty("coveredDistance").floatValue = CoveredDistance;
+        demo.FindProperty("baseDepth").floatValue = BaseDepth;
+    }
+
+    /// <summary>
+    /// Updates the package sample's scene for the baked patch: the patch values of the demo scene, a BakedPatchSource
+    /// with the baked data as the height source, the framing for an 8 km patch and the orbit at the staging hero pose.
+    /// The sample scene is not imported in this project, so this edits a temporary imported copy (its scripts and
+    /// assets resolve to the twins in Assets/Demo, which share their GUIDs) and copies the saved scene back over the
+    /// sample's; the sample's .meta is kept.
+    /// Batch: -batchmode -executeMethod MaterialDemoSceneBuilder.UpdateSampleScene (exit 0 done, 1 failed).
+    /// </summary>
+    public static void UpdateSampleScene()
+    {
+        int exitCode = 1;
+        try
+        {
+            Directory.CreateDirectory(SampleUpdateFolder);
+            string sceneCopy = SampleUpdateFolder + "/MaterialPatch.unity";
+            File.Copy(SampleScenePath, sceneCopy, true);
+            File.Copy(SampleScenePath + ".meta", sceneCopy + ".meta", true);
+            AssetDatabase.ImportAsset(sceneCopy, ImportAssetOptions.ForceSynchronousImport);
+            Scene scene = EditorSceneManager.OpenScene(sceneCopy, OpenSceneMode.Single);
+            var profile = Load<TerrainStagingProfile>(ProfilePath);
+
+            MaterialPatchDemo[] demos = Object.FindObjectsByType<MaterialPatchDemo>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (demos.Length != 1) throw new InvalidOperationException("expected one MaterialPatchDemo in the sample scene, found " + demos.Length);
+            MaterialPatchDemo demo = demos[0];
+            var baked = demo.GetComponent<BakedPatchSource>();
+            if (baked == null) baked = demo.gameObject.AddComponent<BakedPatchSource>();
+            var bakedSo = new SerializedObject(baked);
+            bakedSo.FindProperty("bakedCompute").objectReferenceValue = Load<ComputeShader>(BakedComputePath);
+            bakedSo.FindProperty("bakedTerrain").objectReferenceValue = Load<TextAsset>(BakedTerrainPath);
+            bakedSo.ApplyModifiedPropertiesWithoutUndo();
+            var demoSo = new SerializedObject(demo);
+            demoSo.FindProperty("heightSource").objectReferenceValue = baked;
+            SetPatchValues(demoSo);
+            demoSo.ApplyModifiedPropertiesWithoutUndo();
+
+            DemoLook[] looks = Object.FindObjectsByType<DemoLook>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (looks.Length != 1) throw new InvalidOperationException("expected one DemoLook in the sample scene, found " + looks.Length);
+            var lookSo = new SerializedObject(looks[0]);
+            lookSo.FindProperty("subjectSize").floatValue = SubjectSize;
+            lookSo.FindProperty("frameCamera").boolValue = FrameCamera;
+            lookSo.FindProperty("rotateSubject").boolValue = RotateSubject;
+            lookSo.ApplyModifiedPropertiesWithoutUndo();
+
+            PatchOrbitCamera[] orbits = Object.FindObjectsByType<PatchOrbitCamera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (orbits.Length != 1) throw new InvalidOperationException("expected one PatchOrbitCamera in the sample scene, found " + orbits.Length);
+            ConfigureOrbit(orbits[0], profile);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("could not save " + sceneCopy);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            File.Copy(sceneCopy, SampleScenePath, true);
+            Debug.Log("[MaterialDemoBuilder] updated " + SampleScenePath);
+            exitCode = 0;
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+            exitCode = 1;
+        }
+        finally
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            AssetDatabase.DeleteAsset(SampleUpdateFolder);
+        }
+        EditorApplication.Exit(exitCode);
     }
 
     // The orbit starts at the staging hero pose and turns at the staging turntable speed.
