@@ -17,7 +17,11 @@
 - Repository demo project: generates the same patch live with Terrain Worldgen through its quadtree bridge on the
   shared staging, loops from flat staging colours to the full material, and has a square capture tool for screenshots
   and one-loop videos and a square README image. It uses Terrain Quadtree 0.3.0 and Terrain Worldgen 0.2.0.
-- The window is the only package code change since 0.1.0.
+- Material inspector: the Terrain Shadow tooltip names Shadow Reach on the height source (Terrain Worldgen's Quadtree
+  Worldgen Source) instead of the terrain manager.
+- Material Patch sample: the material's Parallax and Triplanar toggles are on, as its shader keywords always were,
+  so the inspector shows what renders.
+- The window and that tooltip are the only package code changes since 0.1.0.
 
 ## 0.1.0 (2026-12-11)
 
