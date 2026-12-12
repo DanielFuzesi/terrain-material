@@ -1,7 +1,7 @@
 {
   "dependencies": {
-    "com.danielfuzesi.terrain.quadtree": "https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.2.0",
-    "com.danielfuzesi.terrain.worldgen": "https://github.com/DanielFuzesi/terrain-worldgen.git?path=/Packages/com.danielfuzesi.terrain.worldgen#v0.1.1",
+    "com.danielfuzesi.terrain.quadtree": "https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#c27744a9ef6328cc1b05650e42a178893d33466d",
+    "com.danielfuzesi.terrain.worldgen": "https://github.com/DanielFuzesi/terrain-worldgen.git?path=/Packages/com.danielfuzesi.terrain.worldgen#057224d41d66d14914240a4b5b015d72ba01d7f8",
     "com.unity.ide.rider": "3.0.39",
     "com.unity.ide.visualstudio": "2.0.26",
     "com.unity.recorder": "5.1.8",

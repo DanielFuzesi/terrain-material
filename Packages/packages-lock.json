@@ -10,7 +10,7 @@
       }
     },
     "com.danielfuzesi.terrain.quadtree": {
-      "version": "https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.2.0",
+      "version": "https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#c27744a9ef6328cc1b05650e42a178893d33466d",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -18,21 +18,23 @@
         "com.unity.collections": "2.6.2",
         "com.unity.mathematics": "1.3.3",
         "com.unity.render-pipelines.universal": "17.3.0",
-        "com.unity.modules.physics": "1.0.0"
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0"
       },
-      "hash": "28895fef3acf8711bcdf7c57dc29a19cdaeaf964"
+      "hash": "c27744a9ef6328cc1b05650e42a178893d33466d"
     },
     "com.danielfuzesi.terrain.worldgen": {
-      "version": "https://github.com/DanielFuzesi/terrain-worldgen.git?path=/Packages/com.danielfuzesi.terrain.worldgen#v0.1.1",
+      "version": "https://github.com/DanielFuzesi/terrain-worldgen.git?path=/Packages/com.danielfuzesi.terrain.worldgen#057224d41d66d14914240a4b5b015d72ba01d7f8",
       "depth": 0,
       "source": "git",
       "dependencies": {
         "com.unity.burst": "1.8.27",
         "com.unity.collections": "2.6.2",
         "com.unity.mathematics": "1.3.3",
-        "com.unity.render-pipelines.universal": "17.3.0"
+        "com.unity.render-pipelines.universal": "17.3.0",
+        "com.unity.modules.uielements": "1.0.0"
       },
-      "hash": "ec3283045384cf6e0aea690930dae79aeb7ad84c"
+      "hash": "057224d41d66d14914240a4b5b015d72ba01d7f8"
     },
     "com.unity.bindings.openimageio": {
       "version": "1.0.2",
