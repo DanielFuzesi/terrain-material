@@ -112,6 +112,9 @@ public static class MaterialDemoSceneBuilder
         // Snow on the cold high ground only: at -0.6, and faintly still at -0.8, the cold lowland near the south-west
         // corner of the 8 km patch showed an isolated snow field.
         terrain.SetFloat("_SnowTemperature", -0.84f);
+        // Darker snow than the shader default (0.9, 0.92, 0.95), slight blue kept: in the staging light the default clipped
+        // to white on the summit plateau and hid its ridges.
+        terrain.SetColor("_SnowColor", new Color(0.70f, 0.72f, 0.75f, 1f));
         // The staging sun shines from the north-west (towards the sun xz (-0.766, 0.643)): 310 degrees from +Z towards +X.
         terrain.SetFloat("_SnowSunAzimuth", 310f);
         terrain.SetColor("_ShadeColor", new Color(0.30f, 0.36f, 0.46f, 1f));
