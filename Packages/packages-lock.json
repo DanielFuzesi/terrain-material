@@ -22,7 +22,7 @@
         "com.unity.modules.physics": "1.0.0",
         "com.unity.modules.uielements": "1.0.0"
       },
-      "hash": "ad5502c8af71e7eaa4dc8eb3cea65b014ac5b071"
+      "hash": "e9dfe9bd7d064a54f635246bc4f9541b2ccde2bc"
     },
     "com.danielfuzesi.terrain.worldgen": {
       "version": "https://github.com/DanielFuzesi/terrain-worldgen.git?path=/Packages/com.danielfuzesi.terrain.worldgen#v0.2.0",
@@ -35,7 +35,7 @@
         "com.unity.render-pipelines.universal": "17.3.0",
         "com.unity.modules.uielements": "1.0.0"
       },
-      "hash": "9684518cb0f879895faa12feeb65e3d5bd99ef6b"
+      "hash": "0b265c8edcd20fb2e64cb7a32551b49f714000d1"
     },
     "com.unity.bindings.openimageio": {
       "version": "1.0.2",
