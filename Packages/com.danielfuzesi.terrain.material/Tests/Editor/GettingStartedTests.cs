@@ -117,6 +117,7 @@ namespace DanielFuzesi.Terrain.Material.Tests
         {
             Assert.IsNotNull(Shader.Find("Custom/ProceduralTerrain"));
             Assert.IsNotNull(Shader.Find("Custom/HazeSky"));
+            Assert.GreaterOrEqual(Shader.Find("Custom/ProceduralTerrain").FindPropertyIndex("_SnowTemperature"), 0);
         }
 
         private static bool HasDash(string text)

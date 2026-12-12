@@ -18,10 +18,10 @@ Requirements: Unity 6000.3, URP 17.3 with the Forward+ rendering path, linear co
        https://github.com/DanielFuzesi/terrain-quadtree.git?path=/Packages/com.danielfuzesi.terrain.quadtree#v0.3.0
        https://github.com/DanielFuzesi/terrain-material.git?path=/Packages/com.danielfuzesi.terrain.material#v0.2.0
 
-2. In your URP renderer asset, set Rendering Path to Forward+.
-3. Set up Terrain Quadtree (Window > Terrain > Quadtree > Getting Started) with a height source that writes height, normal, temperature, the surface mask and three layer weights (0 rock, 1 default ground, 2 sand): Terrain Worldgen's Quadtree Worldgen Source, set up as Window > Terrain > Worldgen > Getting Started describes (Generate with Terrain Quadtree installed, Heights Compute, Seed Manager, the manager's Height Source), or your own `TerrainHeightSource`.
-4. Create a material with the `Custom/ProceduralTerrain` shader, give its Mountain, Plains and Desert biomes (Biomes tab) albedo, normal and height textures, and set it as the Instanced Material of the Linear Quad Tree Manager.
-5. Optional: a skybox material with the `Custom/HazeSky` shader, set as the Skybox Material under Window > Rendering > Lighting > Environment; the terrain material's Atmosphere section keeps the two in step.
+2. In every URP renderer asset your quality levels use, set Rendering Path to Forward+ (a new URP project has two: PC_Renderer and Mobile_Renderer).
+3. Set up Terrain Quadtree (Window > Terrain > Quadtree > Getting Started) with a height source that writes height, normal, temperature, the surface mask and three layer weights (0 rock, 1 default ground, 2 sand): Terrain Worldgen's Quadtree Worldgen Source, set up by the With Terrain Quadtree steps of Window > Terrain > Worldgen > Getting Started (the manager's Height Source, Generate, Heights Compute, Seed Manager), or your own `TerrainHeightSource`.
+4. Create a material with the `Custom/ProceduralTerrain` shader, give its Mountain, Plains and Desert biomes (Biomes tab) albedo, normal and height textures, and set it as the Instanced Material of the Linear Quad Tree Manager. Snow Temperature (Settings tab, Snow) sets the snow line: -0.6 puts snow on the summits of the full Terrain Worldgen world; the Material Patch sample uses -0.84 for its smaller patch.
+5. Optional: a skybox material with the `Custom/HazeSky` shader, set as the Skybox Material under Window > Rendering > Lighting > Environment, with Fog turned on there (the demo world uses Exponential Squared, density 0.0002, colour (0.66, 0.74, 0.8)). The terrain's distance haze and the HazeSky sky take their colour from the fog. The Atmosphere section on the material's Settings tab edits this ambient light, fog and skybox next to the terrain.
 
 Terrain Worldgen (optional) writes the layer weights the material blends, through its Quadtree Worldgen Source:
 
