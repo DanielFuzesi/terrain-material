@@ -9,9 +9,9 @@ What it does:
 - Parallax mapping that fades with distance, and triplanar mapping where the ground is steep.
 - A haze skybox shader and a custom material inspector.
 
-![A floating terrain patch with rock, grass and sand textures, seen from a three-quarter view](docs/terrain-material.png)
+![A floating terrain patch with rock, grass and sand textures and snow on the high ground, seen from a three-quarter view](docs/terrain-material.png)
 
-The screenshot shows this repository's demo scene with the full material: a floating patch drawn with three CC0 texture sets from ambientCG. It needs Terrain Quadtree but no world generator. In the demo the patch blends from flat staging colours to the full material and back. `Assets/README.md` explains how to run it, capture screenshots and videos, and use the material in another project. The package's Material Patch sample is the same patch without the staging.
+The screenshot shows this repository's demo scene with the full material, drawn with three CC0 texture sets from ambientCG. The demo generates the 8 km floating patch of the Terrain Worldgen demo (same seed and settings) through worldgen's quadtree bridge, so the demo project also installs Terrain Worldgen. In the demo the patch blends from flat staging colours to the full material and back. `Assets/README.md` explains how to run it, capture screenshots and videos, and use the material in another project. The package's Material Patch sample draws a baked copy of the same patch and needs only Terrain Quadtree.
 
 ## Install
 
@@ -24,7 +24,7 @@ Terrain Material needs Terrain Quadtree. Unity does not resolve Git dependencies
 
 - Unity 6000.3 and URP 17.3 (tested with Unity 6000.3.8f1).
 - The Forward+ rendering path in your URP renderer: the shader always uses the Forward+ light loop.
-- Terrain Quadtree 0.1.0 or later (the demo project uses 0.2.0).
+- Terrain Quadtree 0.1.0 or later (the demo project uses Terrain Quadtree 0.2.0 and Terrain Worldgen 0.1.1).
 
 ## Credits
 

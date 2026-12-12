@@ -1,15 +1,16 @@
 # Changelog
 
-## 0.1.1 (2026-12-11)
+## Unreleased
 
-- Material Patch sample: the gully mask follows the massif valleys only, the massif crests are rounded and the sand
-  border is a wavy line, which removes the folded rock, the light seams and the straight sand to grass edge.
-- Material Patch sample: parallax and triplanar mapping are on in the sample material, and the patch has more relief
-  under the staging light (dunes across the sun, a winding escarpment, taller hills).
-- Material Patch sample: MaterialPatchDemo can draw an optional overlay material, and a README explains the sample.
-- Repository demo project: one demo scene on the shared staging that loops from flat staging colours to the full
-  material, a square capture tool for screenshots and one-loop videos, and a square README image. It uses Terrain
-  Quadtree 0.2.0.
+- Material Patch sample: the patch is a baked copy of the 8 km Terrain Worldgen demo patch (seed root 104729), read by
+  the new BakedPatchSource from Data/MaterialPatchTerrain.bytes; the sample still needs only Terrain Quadtree.
+- Material Patch sample: MaterialPatchDemo takes any TerrainHeightSource, builds its side walls from the generated
+  heights and can draw an optional overlay material; the procedural demo terrain is removed.
+- Material Patch sample: parallax and triplanar mapping are on, the sample material is set up for the 8 km patch, and
+  a README explains the sample.
+- Repository demo project: generates the same patch live with Terrain Worldgen 0.1.1 and Terrain Quadtree 0.2.0 on the
+  shared staging, loops from flat staging colours to the full material, and has a square capture tool for screenshots
+  and one-loop videos and a square README image.
 - No change to the package code.
 
 ## 0.1.0 (2026-12-11)
